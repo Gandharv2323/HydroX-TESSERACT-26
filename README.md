@@ -1,7 +1,66 @@
+<div align="center">
+
+# 🏆 HydroX
+## Real-Time Industrial Pump Health Digital Twin — 1st Place, Tesseract'26 Hackathon
+
+[![Winner](https://img.shields.io/badge/Tesseract'26-1st%20Place%20Winner%20(240%2B%20teams)-gold.svg)](#)
+[![Latency](https://img.shields.io/badge/Inference-2.09%20ms%20avg%20%7C%203.53%20ms%20p95-success.svg)](#-verified-benchmarks)
+[![PyTorch](https://img.shields.io/badge/PyTorch-BiGRU%20%2B%20BiLSTM%20RUL-red.svg)](https://pytorch.org/)
+[![FastAPI](https://img.shields.io/badge/Streaming-FastAPI%20%2B%20WebSocket-009688.svg)](https://fastapi.tiangolo.com/)
+[![Unity](https://img.shields.io/badge/3D%20Twin-Unity%20Bridge-black.svg)](unity_bridge/integration.md)
+
+**227-Dim Hybrid Representation (`Time/FFT` + `Phase` + `BiGRU Latent`) · Calibrated Multi-Model Fusion · Real-Time Unity 3D Telemetry**
+
+[Highlights](#-highlights) • [Pipeline](#-ml--runtime-pipeline) • [Benchmarks](#-verified-benchmarks) • [Known Gaps](#-honest-validation--open-gaps) • [Full Documentation](#smart-pump-health-digital-twin)
+
+</div>
+
+---
+
+## 🌟 Highlights
+
+- **1st Place — TESSERACT'26 Hackathon** (`240+` competing teams, full prototype built in 24 hours)
+- **2.09 ms Average Inference Latency** (`3.53 ms` p95, `4.69 ms` max across `N=500` calls vs. `350 ms` target)
+- **0.9996 Real-Data Isolation Forest AUC** on `220,320` industrial pump sensor rows (`pump-sensor-data.csv`)
+- **Production-Grade Safeguards**: Missingness masks, max-gap error handling, open-set `"unknown"` fallback (`<0.60` confidence), consistency capping, and hysteresis state machine
+- **Live 3D Digital Twin**: FastAPI WebSocket streaming (`/ws`, `/unity`) powering both a Chart.js operator dashboard and a C# Unity 3D scene
+
+## 🏗️ ML &amp; Runtime Pipeline
+
+```text
+7 Pump Sensors → Gap/Bounds Validation → 50×7 Sliding Window
+   ↓
+227-Dim Hybrid Vector [ 84 Time/FFT │ 15 FFT Phase │ 128 BiGRU Shared Latent ]
+   ↓
+Isolation Forest (p95 thresh) + Isotonic 5-Class RF + SE-BiLSTM RUL (MC Dropout)
+   ↓
+PCA(8) + LogisticRegression Meta-Fusion → Consistency Constraints → Hysteresis
+   ↓
+FastAPI WebSocket (/ws) + Unity C# Bridge (/unity) + Operator Dashboard
+```
+
+## 📈 Verified Benchmarks
+
+| Component / Suite | Verified Metric | Context |
+| :--- | :---: | :--- |
+| **Runtime Latency (`N=500`)** | **`2.09 ms` avg · `3.53 ms` p95** | `4.69 ms` max (target `< 450 ms`) |
+| **Real-Data Isolation Forest** | **`val_auc_roc = 0.9996`** | `220,320` rows (`154k/33k/33k` split) |
+| **Synthetic Holdout (IF/RF/Fusion)** | **`ROC-AUC = 1.0 · Macro-F1 = 1.0`** | 5-fold CV `accuracy_mean = 1.0` |
+| **Phase 6 Validation Suite** | **IF · Hysteresis · Fusion · 4/4 Scenarios PASS** | End-to-end drift/spike/dropout tests |
+
+## 🔬 Honest Validation &amp; Open Gaps
+
+- **RUL Conformal Coverage (`validate_rul_coverage.py`, `n=800`)**: Empirical 90% coverage reached **`86.8%`** (`MAE = 52.45 h`, `avg width = 218.8 h`) vs. the strict `88%–92%` target band — openly tracked in `PHASE6_LOCKIN_REPORT_2026-04-05.md` rather than relaxed.
+
+---
+
 # Smart Pump Health Digital Twin
+
+> **Winner — Tesseract'26 Hackathon**
 
 Organization: Trimiti Innovations  
 Project: Hackathon P-09  
+Achievement: Winner, Tesseract'26 Hackathon  
 Version: 2.x (updated pipeline)
 
 ## Overview
